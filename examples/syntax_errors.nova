@@ -1,0 +1,21 @@
+// ============================================================================
+// Nova Example — Syntax Errors
+// Demonstrates parser recovery and synchronization.
+// ============================================================================
+
+// 1. Missing expression after '='
+let x = ;
+
+// 2. Normal statement (should be parsed successfully after recovery)
+let y = 10;
+
+// 3. Binary operator with missing right operand
+let z = 5 + ;
+
+// 4. Standalone invalid expression
+let a = 15;
+print(a + );
+
+// 5. Normal statement (should parse successfully)
+let success = true;
+print(success);

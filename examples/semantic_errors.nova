@@ -1,0 +1,41 @@
+// ============================================================================
+// Nova Example — Semantic Errors
+// Demonstrates Phase 4 type checking and symbol errors.
+// ============================================================================
+
+// 1. Redefinition of variable in the same scope
+let x = 10;
+let x = 20;
+
+// 2. Undefined variable lookup
+print(undeclared);
+
+// 3. Assignment type mismatch (String target, Int source)
+let name = "John";
+name = 42;
+
+// 4. Modulo operator on float (only allowed for integer type)
+let modVal = 5.3 % 2;
+
+// 5. Mismatched addition types (Arithmetic op on boolean)
+let flag = true;
+let badAdd = flag + 5;
+
+// 6. Ordering comparison on non-numerics
+let strCompare = "hello" > 10;
+
+// 7. Non-callable expression call
+let list = [1, 2, 3];
+list();
+
+// 8. Function call argument count mismatch
+func add(a, b) {
+    return a + b;
+}
+add(5);
+
+// 9. Function call argument type mismatch (expects Int parameter)
+add(5, "world");
+
+// 10. Global return statement violation
+return 42;

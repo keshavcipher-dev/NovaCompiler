@@ -1,0 +1,40 @@
+# ===========================================================================
+# Nova Compiler — .gitignore
+# ===========================================================================
+# Ignores build artifacts, IDE files, and OS-generated files.
+# ===========================================================================
+
+# ---------- Build directories ----------
+build/
+cmake-build-*/
+out/
+
+# ---------- CMake generated ----------
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+
+# ---------- Compiled objects ----------
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.exe
+
+# ---------- IDE / Editor ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.code-workspace
+
+# ---------- OS generated ----------
+.DS_Store
+Thumbs.db
+desktop.ini

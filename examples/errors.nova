@@ -1,0 +1,21 @@
+// ============================================
+// Nova Example — Error Cases
+// This file intentionally contains errors
+// to test the lexer's error reporting.
+// ============================================
+
+// Unterminated string
+let bad_string = "this never ends
+
+// Unknown characters
+let x = 42 @ 10;
+
+// Single ampersand (should be &&)
+let y = true & false;
+
+// Single pipe (should be ||)
+let z = true | false;
+
+// Unterminated block comment
+/* this comment is never closed
+

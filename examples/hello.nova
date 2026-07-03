@@ -1,0 +1,65 @@
+// ============================================
+// Nova Example — Hello World
+// First program in Nova
+// ============================================
+
+// Variable declarations
+let name = "Nova";
+let version = 1;
+let pi = 3.14;
+let isAwesome = true;
+
+// Print a greeting
+print("Hello from Nova!");
+print(name);
+
+// Arithmetic
+let x = 10;
+let y = 20;
+let sum = x + y;
+print(sum);
+
+// Boolean expressions
+let isAdult = true;
+let age = 25;
+
+if (age > 18) {
+    print("You are an adult");
+}
+
+// Array
+let numbers = [1, 2, 3, 4, 5];
+
+// Character literal
+let grade = 'A';
+
+// While loop
+let counter = 0;
+while (counter < 5) {
+    print(counter);
+    counter = counter + 1;
+}
+
+// For loop
+for (let i = 0; i < 10; i = i + 1) {
+    print(i);
+}
+
+// Function
+func add(a, b) {
+    return a + b;
+}
+
+let result = add(10, 20);
+print(result);
+
+// Nested expressions
+let complex = (x + y) * (x - y) / 2;
+
+/* 
+   Multi-line comment
+   This is ignored by the compiler
+*/
+
+// String with escapes
+let message = "Hello\tWorld\n";
