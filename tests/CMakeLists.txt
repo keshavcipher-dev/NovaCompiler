@@ -58,5 +58,3 @@ target_link_libraries(nova_execution_test PRIVATE nova_lib)
 add_test(NAME ExecutionTest COMMAND nova_execution_test)
 
 
-
-

@@ -1,32 +1,25 @@
 // ============================================================================
 // Nova Compiler — CLI Entry Point
 // ============================================================================
-// This is the main executable for the Nova compiler. In Phase 1, it:
+// This is the main executable for the Nova compiler. It:
 //   1. Reads a .nova source file
 //   2. Runs the Lexer to produce tokens
-//   3. Prints the tokens in a formatted table
-//   4. Reports any errors found during lexing
+//   3. Runs the Parser to produce an AST
+//   4. Runs the Semantic Analyzer for static checks
+//   5. Transpiles the AST to C99 source code
+//   6. Invokes GCC to compile the C source into a native executable
+//   7. Runs the native executable and prints the output
 //
 // Usage:
-//   nova <filename.nova>
-//
-// Example output:
-//   ┌──────────────────┬──────────────┬────────┐
-//   │ Type             │ Lexeme       │ Loc    │
-//   ├──────────────────┼──────────────┼────────┤
-//   │ Let              │ let          │ 1:1    │
-//   │ Identifier       │ x            │ 1:5    │
-//   │ Equal            │ =            │ 1:7    │
-//   │ IntegerLiteral   │ 42           │ 1:9    │
-//   │ Semicolon        │ ;            │ 1:11   │
-//   │ Eof              │              │ 2:1    │
-//   └──────────────────┴──────────────┴────────┘
+//   novac <filename.nova>
 //
 // EXIT CODES:
 //   0 — Success (no errors)
 //   1 — Usage error (wrong number of arguments)
 //   2 — File error (can't open the source file)
-//   3 — Compilation error (lexer found errors in the source)
+//   3 — Compilation error (lexer, parser, semantic, or codegen failure)
+//   4 — GCC compilation failed
+//   5 — Native binary execution failed
 // ============================================================================
 
 #include <Nova/Lexer/Lexer.hpp>
@@ -69,7 +62,7 @@ void printBanner() {
     std::cout << kCyan << kBold
               << "╔══════════════════════════════════════╗\n"
               << "║       Nova Compiler v0.1.0           ║\n"
-              << "║          Phase 5: Interpreter        ║\n"
+              << "║      Phase 7: Native Codegen         ║\n"
               << "╚══════════════════════════════════════╝\n"
               << kReset << "\n";
 }

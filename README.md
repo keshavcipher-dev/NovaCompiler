@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <img src="screenshots/compiler_pipeline.png" width="48%" alt="Compiler Architecture Pipeline" />
-  <img src="screenshots/terminal_execution.png" width="48%" alt="Terminal Execution Preview" />
+  <img src="screenshots/TEST 1.png" width="48%" alt="Nova Source Code Example" />
+  <img src="screenshots/TEST 1 OUT.png" width="48%" alt="Nova Compiler Execution Output" />
 </p>
 
 ---
@@ -84,32 +84,66 @@ print(arr[2]);
 ```
 NovaCompiler/
 ├── CMakeLists.txt              # Root build configuration
-├── README.md
+├── README.md                   # Project overview & badges
+├── USAGE.md                    # User guide & syntax reference
+├── PROGRAM.md                  # 5 complex example algorithms
+├── QUESTIONS.md                # 23 architectural Q&As
 ├── LICENSE                     # MIT
-├── include/
-│   └── Nova/
-│       ├── Lexer/
-│       │   ├── Token.hpp       # TokenType enum + Token struct
-│       │   └── Lexer.hpp       # Lexer class declaration
-│       └── Utils/
-│           ├── SourceLocation.hpp
-│           ├── SourceFile.hpp
-│           └── ErrorReporter.hpp
+├── include/Nova/
+│   ├── AST/
+│   │   ├── AST.hpp             # AST node hierarchy (Expr, Stmt)
+│   │   └── ASTPrinter.hpp      # AST pretty-printer visitor
+│   ├── Codegen/
+│   │   └── Codegen.hpp         # C99 transpiler visitor
+│   ├── Interpreter/
+│   │   ├── Environment.hpp     # Lexical scope environment chain
+│   │   ├── Interpreter.hpp     # Tree-walking interpreter visitor
+│   │   └── Value.hpp           # Runtime value variant
+│   ├── Lexer/
+│   │   ├── Token.hpp           # TokenType enum + Token struct
+│   │   └── Lexer.hpp           # Lexer class declaration
+│   ├── Parser/
+│   │   └── Parser.hpp          # Pratt parser declaration
+│   ├── Semantic/
+│   │   ├── SemanticAnalyzer.hpp # Static type checker visitor
+│   │   ├── SymbolTable.hpp     # Scoped symbol table
+│   │   └── Type.hpp            # Type representation
+│   ├── Utils/
+│   │   ├── SourceLocation.hpp
+│   │   ├── SourceFile.hpp
+│   │   └── ErrorReporter.hpp
+│   └── VM/
+│       ├── BytecodeCompiler.hpp # AST-to-bytecode compiler
+│       ├── Chunk.hpp            # Bytecode chunk container
+│       ├── OpCode.hpp           # VM instruction opcodes
+│       └── VM.hpp               # Stack-based virtual machine
 ├── src/
 │   ├── CMakeLists.txt
-│   ├── main.cpp                # CLI entry point
-│   ├── Lexer/
-│   │   └── Lexer.cpp           # Full lexer implementation
-│   └── Utils/
-│       ├── SourceFile.cpp
-│       └── ErrorReporter.cpp
+│   ├── main.cpp                # CLI entry point & AOT driver
+│   ├── Codegen/Codegen.cpp     # C99 code generator
+│   ├── Interpreter/Interpreter.cpp
+│   ├── Lexer/Lexer.cpp
+│   ├── Parser/Parser.cpp
+│   ├── Semantic/SemanticAnalyzer.cpp
+│   ├── Utils/
+│   │   ├── SourceFile.cpp
+│   │   └── ErrorReporter.cpp
+│   └── VM/
+│       ├── BytecodeCompiler.cpp
+│       └── VM.cpp
 ├── tests/
 │   ├── CMakeLists.txt
-│   └── lexer/
-│       └── lexer_test.cpp      # 46 unit tests
-└── examples/
-    ├── hello.nova              # Feature showcase
-    └── errors.nova             # Error handling demo
+│   ├── lexer/lexer_test.cpp        # 46 lexer unit tests
+│   ├── parser/parser_test.cpp      # 16 parser unit tests
+│   ├── semantic/semantic_test.cpp  # 17 semantic unit tests
+│   └── interpreter/interpreter_test.cpp  # 22 differential tests
+├── examples/
+│   ├── hello.nova              # Feature showcase
+│   ├── errors.nova             # Error handling demo
+│   ├── semantic_errors.nova    # Type error demo
+│   └── syntax_errors.nova      # Parse error demo
+└── screenshots/
+    └── *.png                   # Compiler execution screenshots
 ```
 
 ---
@@ -118,7 +152,7 @@ NovaCompiler/
 
 ### Prerequisites
 
-- **C++ Compiler**: GCC 13+ or Clang 16+ (C++20 required)
+- **C++ Compiler**: GCC 10+ (C++20 required)
 - **CMake**: 3.20+
 - **Make**: GNU Make or Ninja
 
@@ -131,10 +165,10 @@ cmake -S . -B build -G "MinGW Makefiles"
 # Build
 cmake --build build
 
-# Run tests
-./build/tests/lexer_test
+# Run all tests
+ctest --test-dir build --output-on-failure
 
-# Run the compiler
+# Run the compiler on a Nova source file
 ./build/src/novac examples/hello.nova
 ```
 
@@ -143,20 +177,28 @@ cmake --build build
 ```
 ╔══════════════════════════════════════╗
 ║       Nova Compiler v0.1.0           ║
-║       Phase 1: Lexical Analysis      ║
+║      Phase 7: Native Codegen         ║
 ╚══════════════════════════════════════╝
 
-Type                Lexeme              Location
---------------------------------------------------
-Let                 let                 1:1
-Identifier          age                 1:5
-Equal               =                   1:9
-IntegerLiteral      20                  1:11
-Semicolon           ;                   1:13
-Eof                                     2:1
+Loading: examples/hello.nova
 
-Tokens: 6
-Lexing completed successfully.
+Parsing AST...
+Analyzing semantics...
+Compiling AST to C source...
+Invoking GCC to build native executable...
+Executing native binary...
+--------------------------------------------------
+Hello from Nova!
+Nova
+30
+You are an adult
+0
+1
+2
+3
+4
+--------------------------------------------------
+Execution completed successfully.
 ```
 
 ### Error Reporting
@@ -191,7 +233,7 @@ Source Code (.nova)
                            ▼
                 ┌─────────────────┐     ┌───────┐
                 │     Parser      │────▶│  AST  │
-                │    (Phase 2)    │     │       │
+                │   (Phase 2-3)   │     │       │
                 └─────────────────┘     └───┬───┘
                                             │
                                             ▼
@@ -200,12 +242,18 @@ Source Code (.nova)
                                 │     (Phase 4)      │
                                 └─────────┬─────────┘
                                           │
-                                ┌─────────┴─────────┐
-                                ▼                   ▼
-                        ┌──────────────┐   ┌──────────────┐
-                        │ Interpreter  │   │   CodeGen    │
-                        │  (Phase 5)   │   │  (Phase 6)   │
-                        └──────────────┘   └──────────────┘
+                        ┌─────────────────┼─────────────────┐
+                        ▼                 ▼                 ▼
+                ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+                │ Interpreter  │  │  Bytecode    │  │  C Codegen   │
+                │  (Phase 5)   │  │  VM (Phs 6)  │  │  (Phase 7)   │
+                └──────────────┘  └──────────────┘  └──────┬───────┘
+                                                           │
+                                                           ▼
+                                                    ┌──────────────┐
+                                                    │ GCC Compiler │
+                                                    │  ──▶ .exe    │
+                                                    └──────────────┘
 ```
 
 ---
